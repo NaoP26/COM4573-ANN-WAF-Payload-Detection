@@ -1,0 +1,40 @@
+== Step 1: what the label-conflict filter removed ==
+4902 rows in 4 skeleton groups (after exact-duplicate removal); malicious-labeled: 5, benign-labeled: 4897
+  skeleton '#name?': 2 rows, malicious=1; sources {'sqliv3': np.int64(2)}
+     benign examples: ['#NAME?']   malicious-labeled: ['#NAME?']
+  skeleton '0': 4738 rows, malicious=2; sources {'httpparams': np.int64(3181), 'sqliv3': np.int64(1557)}
+     benign examples: ['47209', '2366', '3549370000000000', '14100']   malicious-labeled: ['1', '0']
+  skeleton '0.0e+0': 89 rows, malicious=1; sources {'sqliv3': np.int64(89)}
+     benign examples: ['3.4008E+015', '9.48E+015', '1.76488E+015', '9.84215E+015']   malicious-labeled: ['3.1E+017']
+  skeleton '0s': 73 rows, malicious=1; sources {'httpparams': np.int64(50), 'sqliv3': np.int64(23)}
+     benign examples: ['23611263s', '91309762s', '78695182s', '50422961s']   malicious-labeled: ['1s']
+Without the filter, the next step (skeleton dedup) would keep one row per skeleton, so the filter changes the dataset by about 4 rows; its practical effect is that pure numbers and similar 'digit-only' benign values are absent from train/val/test.
+
+== Step 2: models trained on the filtered data, scored on the removed rows (never seen) ==
+benign removed rows: 4897; malicious-labeled removed rows: 5 -> ['#NAME?', '1', '1s', '0', '3.1E+017']
+seed 42 RF      thr 0.247  flagged benign removed rows: 0.5895 (2887/4897);  malicious-labeled flagged: 4/5
+seed 42 MLP     thr 0.181  flagged benign removed rows: 0.5501 (2694/4897);  malicious-labeled flagged: 2/5
+seed 42 1D-CNN  thr 0.141  flagged benign removed rows: 0.1107 (542/4897);  malicious-labeled flagged: 4/5
+seed 43 RF      thr 0.227  flagged benign removed rows: 0.6157 (3015/4897);  malicious-labeled flagged: 4/5
+seed 43 MLP     thr 0.116  flagged benign removed rows: 0.6914 (3386/4897);  malicious-labeled flagged: 3/5
+seed 43 1D-CNN  thr 0.048  flagged benign removed rows: 0.4282 (2097/4897);  malicious-labeled flagged: 3/5
+seed 44 RF      thr 0.243  flagged benign removed rows: 0.6053 (2964/4897);  malicious-labeled flagged: 4/5
+seed 44 MLP     thr 0.181  flagged benign removed rows: 0.7460 (3653/4897);  malicious-labeled flagged: 3/5
+seed 44 1D-CNN  thr 0.040  flagged benign removed rows: 0.0692 (339/4897);  malicious-labeled flagged: 3/5
+seed 45 RF      thr 0.247  flagged benign removed rows: 0.5900 (2889/4897);  malicious-labeled flagged: 4/5
+seed 45 MLP     thr 0.080  flagged benign removed rows: 0.6618 (3241/4897);  malicious-labeled flagged: 4/5
+seed 45 1D-CNN  thr 0.038  flagged benign removed rows: 0.1838 (900/4897);  malicious-labeled flagged: 3/5
+seed 46 RF      thr 0.250  flagged benign removed rows: 0.5908 (2893/4897);  malicious-labeled flagged: 4/5
+seed 46 MLP     thr 0.058  flagged benign removed rows: 0.6255 (3063/4897);  malicious-labeled flagged: 2/5
+seed 46 1D-CNN  thr 0.027  flagged benign removed rows: 0.3418 (1674/4897);  malicious-labeled flagged: 3/5
+
+Summary over seeds (FPR on the removed benign rows; validation FPR is about 0.01):
+  RF      0.5982 +- 0.0118  [0.5895 - 0.6157]   malicious-labeled flagged (mean) 4.0/5
+  MLP     0.6550 +- 0.0733  [0.5501 - 0.7460]   malicious-labeled flagged (mean) 2.8/5
+  1D-CNN  0.2268 +- 0.1533  [0.0692 - 0.4282]   malicious-labeled flagged (mean) 3.2/5
+
+FPR on removed benign rows by group (skeleton), mean over seeds and models' own thresholds:
+  '0'          n= 4736  RF 0.616 MLP 0.669 1D-CNN 0.234
+  '0.0e+0'     n=   88  RF 0.100 MLP 0.068 1D-CNN 0.018
+  '0s'         n=   72  RF 0.036 MLP 0.450 1D-CNN 0.031
+  '#name?'     n=    1  RF 0.000 MLP 0.400 1D-CNN 0.200

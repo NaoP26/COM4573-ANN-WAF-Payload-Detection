@@ -70,7 +70,8 @@ To check whether high test scores reflect attack detection or the style of the d
 - **Weak performance on an unseen dataset.** On a separate set of SQL/JS fragments (1,105 rows) ROC-AUC is 0.77 ± 0.02 (RF), 0.51 ± 0.02 (MLP) and 0.65 ± 0.05 (1D-CNN) over five seeds (RF > 1D-CNN > MLP in every seed). Malicious recall there is 0.17 / 0.11 / 0.35 and FPR 0.04 / 0.004 / 0.089. This set labels SQL syntax, including ordinary analytical queries, as "malicious", so it does not measure attack detection cleanly. The attacks that all three models caught there were real ones (packed or obfuscated JavaScript).
 - **Source confound.** Benign and malicious samples come from different sources with very different styles (names and addresses, Wikipedia HTML, synthetic SQL). A simple classifier predicts the benign source from the text with 77% accuracy, so part of the near-perfect test scores may reflect source differences rather than attack understanding.
 - **Near-duplicate attack templates:** about 15% of test payloads (36% of malicious ones) have a training neighbor with cosine similarity of at least 0.9.
-- **Small number of errors** (2 to 32 per model), five seeds for the main table and the cross-source test, and a label-conflict filter whose effect was not measured.
+- **Small number of errors** (2 to 32 per model), five seeds for the main table and the cross-source test.
+- **Plain numbers are missing from the data (label-conflict filter).** The filter removed 4,902 rows, but they come from only 4 skeleton groups (digits replaced by 0): 4,897 benign values such as `47209` or `23611263s` and 5 malicious-labeled ones (`1`, `0`, `1s`, `3.1E+017`, `#NAME?`, probably label errors). Without the filter the next deduplication step would have kept one row per group, so the dataset differs by only about 4 rows and the test scores are unaffected. However, the data contains no plain numbers at all. Scored on the removed benign rows (never seen in training; threshold from validation, 5 seeds), the Random Forest flags 60%, the MLP 66% and the 1D-CNN 23% (range 7% to 43%) of them as malicious, against about 1% FPR on validation. Numeric parameters are common in real traffic, so this is a practical weakness; it was not fixed (it would change the data preparation). Details: [`reports/label_conflict.txt`](reports/label_conflict.txt), code: `src/label_conflict.py`.
 - The MLP uses feature scaling without mean-centering (to keep the TF-IDF matrix sparse), and the 1D-CNN truncates payloads at 213 characters (95th percentile of the training lengths).
 - Not evaluated: real WAF traffic and adaptive attackers who craft payloads against the model.
 
@@ -96,6 +97,7 @@ python src/cross_source.py       # cross-source test (train on two sources, test
 for s in 43 44 45 46; do python src/cross_source.py $s; done; python src/cross_source_summary.py   # 5-seed summary -> reports/cross_source_seeds.txt
 python src/multi_seed.py         # 5-seed repeat of all three models -> reports/multi_seed.txt
 python src/latency.py            # latency, throughput and model size -> reports/latency.txt
+python src/label_conflict.py       # what the label-conflict filter removed and how the models score it -> reports/label_conflict.txt
 python src/data_audit.py         # label-quality and normalization audit -> reports/data_audit.txt
 ```
 `src/normalize.py` holds the shared normalization: iterative URL decoding and HTML unescaping, lowercasing and whitespace collapsing. Preprocessing statistics are fitted on the training set only.
