@@ -8,3 +8,5 @@ __pycache__/
 *.pyc
 .kaggle/
 *.env
+reports/*.npz
+*.pdf

@@ -1,0 +1,28 @@
+1D-CNN: vocab=110 seq_len=213 best_epoch=4 threshold=0.1414
+
+[validation] n=6667 malicious=2501
+  ROC-AUC=0.9998 PR-AUC=0.9998 macro-F1=0.9974
+  malicious precision=0.9956 recall=0.9980 FPR=0.0026
+  confusion [[TN FP],[FN TP]] = [[4155 11],[5 2496]]
+
+[TEST] n=6668 malicious=2501
+  ROC-AUC=0.9999 PR-AUC=0.9998 macro-F1=0.9968
+  malicious precision=0.9944 recall=0.9976 FPR=0.0034
+  confusion [[TN FP],[FN TP]] = [[4153 14],[6 2495]]
+
+[TEST, similarity-filtered (max cosine to train < 0.9)] n=5670 malicious=1587
+  ROC-AUC=0.9998 PR-AUC=0.9996 macro-F1=0.9958
+  malicious precision=0.9918 recall=0.9962 FPR=0.0032
+  confusion [[TN FP],[FN TP]] = [[4070 13],[6 1581]]
+
+[unseen lexical set] n=1105 malicious=105
+  ROC-AUC=0.5689 PR-AUC=0.2244 macro-F1=0.5861
+  malicious precision=0.2477 recall=0.2571 FPR=0.0820
+  confusion [[TN FP],[FN TP]] = [[918 82],[78 27]]
+
+[obfuscated test variants] technique: n_malicious, malicious recall, n_benign, FPR
+  html_entity   1128  recall=0.9991     465  FPR=0.0065
+  mixed_case    2501  recall=0.9976    4167  FPR=0.0029
+  sql_comment   1373  recall=0.9978    2457  FPR=0.6691
+  url_double    2501  recall=0.9976    4167  FPR=0.0034
+  url_once      2501  recall=0.9976    4167  FPR=0.0034

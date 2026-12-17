@@ -1,0 +1,28 @@
+MLP: features=167041 best_epoch=1 threshold=0.1808
+
+[validation] n=6667 malicious=2501
+  ROC-AUC=0.9997 PR-AUC=0.9996 macro-F1=0.9955
+  malicious precision=0.9920 recall=0.9968 FPR=0.0048
+  confusion [[TN FP],[FN TP]] = [[4146 20],[8 2493]]
+
+[TEST] n=6668 malicious=2501
+  ROC-AUC=0.9996 PR-AUC=0.9996 macro-F1=0.9968
+  malicious precision=0.9948 recall=0.9972 FPR=0.0031
+  confusion [[TN FP],[FN TP]] = [[4154 13],[7 2494]]
+
+[TEST, similarity-filtered (max cosine to train < 0.9)] n=5670 malicious=1587
+  ROC-AUC=0.9994 PR-AUC=0.9991 macro-F1=0.9956
+  malicious precision=0.9918 recall=0.9956 FPR=0.0032
+  confusion [[TN FP],[FN TP]] = [[4070 13],[7 1580]]
+
+[unseen lexical set] n=1105 malicious=105
+  ROC-AUC=0.4899 PR-AUC=0.2596 macro-F1=0.5703
+  malicious precision=0.8462 recall=0.1048 FPR=0.0020
+  confusion [[TN FP],[FN TP]] = [[998 2],[94 11]]
+
+[obfuscated test variants] technique: n_malicious, malicious recall, n_benign, FPR
+  html_entity   1128  recall=0.9982     465  FPR=0.0086
+  mixed_case    2501  recall=0.9972    4167  FPR=0.0031
+  sql_comment   1373  recall=0.9971    2457  FPR=0.5893
+  url_double    2501  recall=0.9972    4167  FPR=0.0031
+  url_once      2501  recall=0.9972    4167  FPR=0.0031
