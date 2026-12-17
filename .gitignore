@@ -1,0 +1,10 @@
+# data (public Kaggle datasets with unclear licenses; re-download with the steps in README)
+data/
+# course documents / personal files
+*.docx
+*.xlsx
+# tooling and caches
+__pycache__/
+*.pyc
+.kaggle/
+*.env

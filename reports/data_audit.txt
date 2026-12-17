@@ -1,0 +1,199 @@
+== 1. LABEL QUALITY ==
+Heuristic attack-pattern hit rate per source/label (regex for script tags, event handlers, UNION SELECT, OR x=y, comments, sleep, etc.):
+                   mean   size
+source     label              
+httpparams 0      0.000   7974
+sqliv3     0      0.039  16710
+           1      0.660   9386
+xss_dl     0      0.018   3092
+           1      0.991   7285
+
+Suspicious benign (label 0 but matches attack pattern) -- 15 random per source:
+ [sqliv3] 659 rows
+   0 | SELECT * FROM pen WHERE straight = 'deep'  OR eventually = 'its'
+   0 | SELECT * FROM throw WHERE race = 'law'  OR quarter = 'stepped'
+   0 | SELECT * FROM your WHERE river = 'cast'  OR beyond = 'solid'
+   0 | SELECT major FROM space UNION SELECT design FROM peace ORDER BY south
+   0 | SELECT * FROM attention WHERE effort = 'does'  OR everything = 'allow'
+   0 | SELECT held FROM even UNION ALL SELECT fresh FROM similar ORDER BY pound
+   0 | SELECT * FROM room WHERE tide = 'mighty'  OR plenty = 'of'
+   0 | SELECT * FROM stage WHERE silk = 'swimming'  AND  ( struggle = 'smell' OR taught = 'ground' ) 
+   0 | SELECT * FROM long WHERE ten = 'larger'  OR from = 'construction'
+   0 | SELECT roll FROM exclaimed UNION ALL SELECT rabbit FROM struggle ORDER BY office
+   0 | SELECT applied FROM brief UNION SELECT voice FROM sets ORDER BY average
+   0 |   SELECT coffee,band FROM tonight WHERE willing = 'sale' UNION SELECT merely, carbon FROM extra
+   0 | SELECT * FROM pay WHERE powder = 'manner'  OR pilot = 'saddle'
+   0 | SELECT * FROM situation WHERE additional = 'eye'  OR slope = 'horn'
+   0 | SELECT being FROM call UNION SELECT himself FROM taken ORDER BY income
+ [xss_dl] 56 rows
+   0 | 	 </span> </a> </div><ul style="border-top:1px solid #aaa; padding: 0.75em 0; width:217px; margin:0 auto;"><li...
+   0 |  </div><img src="//en.wikipedia.org/wiki/Special:CentralAutoLogin/start?type=1x1" alt="" title="" width="1" he...
+   0 | 	 <div class="thumbinner" style="width:222px;"><a href="/wiki/File:D%C3%A9tection_de_personne_-_exemple_3.jpg"...
+   0 |         <script src="_static/js/hoverxref.js"></script>
+   0 | 	 </span><link rel="mw-deduplicated-inline-style" href="mw-data:TemplateStyles:r935243608"/><span style="posit...
+   0 | <script type="text/javascript">
+   0 | <li><img alt="Commons page" src="//upload.wikimedia.org/wikipedia/en/thumb/4/4a/Commons-logo.svg/12px-Commons-...
+   0 |              </li><li style="min-height: 31px;"><span style="display: inline-block; width: 31px; line-height: ...
+   0 | 	 <div class="thumbinner" style="width:222px;"><a href="/wiki/File:Overfitted_Data.png" class="image"><img alt...
+   0 | 		<li id="footer-poweredbyico"><a href="https://www.mediawiki.org/"><img src="/static/images/poweredby_mediawi...
+   0 |         <script src="https://assets.readthedocs.org/static/javascript/readthedocs-doc-embed.js"></script>
+   0 |         <script src="_static/underscore.js"></script>
+   0 | 		<img alt="Page protected with pending changes" src="//upload.wikimedia.org/wikipedia/en/thumb/b/b7/Pending-p...
+   0 |              </li><li style="min-height: 31px;"><span style="display: inline-block; width: 31px; line-height: ...
+   0 | 	 <div class="thumbinner" style="width:222px;"><a href="/wiki/File:GFO_taxonomy_tree.png" class="image"><img a...
+
+Suspicious malicious (label 1 but NO attack pattern) -- 15 random per source:
+ [sqliv3] 3193 rows
+   1 | 1'   )    )     )   and make_set  (  7539  =  3946,3946  )   and    (    (     (  'qbpo'  =  'qbpo
+   1 | 1  )   as mtda where 3951  =  3951
+   1 | 1 and make_set  (  8403  =  8403,8899  )  
+   1 | call regexp_substring  (  repeat  (  left  (  crypt_key  (  char  (  65  )  ||char  (  69  )  ||char  (  83  )...
+   1 | 1"   )    )     )   rlike   (  select   (  case when   (  7975  =  2446  )   then 1 else 0x28 end   )    )    ...
+   1 |  AND 1  =  utl_inaddr.get_host_address   (    (   SELECT COUNT  (  DISTINCT  (  PASSWORD   )    )    FROM SYS....
+   1 | 1"   )    )    as vbdo where 3882  =  3882
+   1 | 1" and elt  (  8464  =  5761,5761  )   and "ydmt" like "ydmt
+   1 | 1'+  (  select 'tmel' where 2655  =  2655 rlike   (  select   (  case when   (  2118  =  8500  )   then 1 else...
+   1 | 1"   )    )    and 2853  =  cast   (    (   chr  (  113  )  ||chr  (  113  )  ||chr  (  112  )  ||chr  (  106 ...
+   1 | 1'+  (  select 'uetb' where 6468  =  6468
+   1 | call regexp_substring  (  repeat  (  left  (  crypt_key  (  char  (  65  )  ||char  (  69  )  ||char  (  83  )...
+   1 | 1'   )    )     )   procedure analyse  (  extractvalue  (  5840,concat  (  0x5c,0x7171706a71,  (  select   (  ...
+   1 | 1'  )    (  select   (  case when   (  4587  =  4587  )   then regexp_substring  (  repeat  (  left  (  crypt_...
+   1 | 1' and 3202  =  like  (  'abcdefg',upper  (  hex  (  randomblob  (  500000000/2   )    )      )    )    and 'm...
+ [xss_dl] 67 rows
+   1 | SRC="test.xml" ID=I
+   1 | a="get";
+   1 | a=alert,a(1)
+   1 | document.URL
+   1 | Set.constructor`alert\x28document.domain\x29```
+   1 | <A HREF="http://0x42.0x0000066.0x7.0x93/"></A>
+   1 | SRC="http://ha.ckers.org/.swf" AllowScriptAccess="always"
+   1 | <META HTTP-EQUIV="Link" Content="<http://.rocks/.css>; REL=stylesheet">
+   1 | /?param=<data:text/html;base64,PHNjcmlwdD5hbGVydCgnWFNTJyk8L3NjcmlwdD4=
+   1 | document.documentElement.nodeName
+   1 | <Input value = "" type = text>
+   1 | eval(a+b+c+d)
+   1 | 0x42.0x0000066.0x7.0x93/
+   1 | x000003C
+   1 | SRC="http://www.thesiteyouareon.com/somecommand.php?somevariables=maliciouscode
+
+Random sample, 12 per source/label:
+ [httpparams label=0]
+   calle pare joaquim roig s.f. s/n, 2?f
+   lizana rom
+   plza. nuestra seora de los reyes 98
+   c/ mare de deu de la merce, s/n, 8-e
+   velilla de los ajos
+   plza. arbizketa 129,
+   villafufre
+   plaza cruz caamelar s/n,
+   arpoundren@20horas.bs
+   laneuville@hangarcentrodelautomovil.sh
+   gorse@16horas.yu
+   carola
+ [sqliv3 label=0]
+    SELECT * FROM review ORDER BY told ASC, worth DESC
+   cohn.of@evasor.ch
+   alqueria de coca 38,
+   SELECT * FROM wp_houzez_fields_builder order by id ASC
+   SELECT measure FROM chain UNION ALL SELECT proud FROM wheat ORDER BY powder
+     SELECT * FROM somewhere WHERE joy IN  ( 'bank', 'neighborhood', 'circle' )  
+   nahid
+   SELECT COUNT ( DISTINCT community )  FROM highway
+   tewksbur
+   SELECT hurried ( s ) FROM saw INNER JOIN
+     SELECT important AS add, particular AS [into]  FROM dull
+   maurijn
+ [sqliv3 label=1]
+   -9145'  )   or 5903  =    (  'qqpjq'||  (  select case 5903 when 5903 then 1 else 0 end from rdb$database  )  ...
+   select count  (  *  )   from generate_series  (  1,5000000  )   and    (    (   'hxcq'  =  'hxcq
+   -7382'   )    )    or make_set  (  9425  =  4330,4330  )   and    (    (   'tvaz' like 'tvaz
+   admin' or 1  =  1--
+   1  )   as zodp where 9112  =  9112
+   -6084'   )    )    or 1570  =  convert  (  int,  (  select char  (  113  )  +char  (  113  )  +char  (  112  )...
+   1%" and 8594  =    (  select 8594 from pg_sleep  (  5   )    )   --
+   -2300  )   or 4747  =  dbms_utility.sqlid_to_sqlhash   (    (   chr  (  113  )  ||chr  (  113  )  ||chr  (  11...
+   -4173'  )   or 3440  =  cast   (    (   chr  (  113  )  ||chr  (  113  )  ||chr  (  112  )  ||chr  (  106  )  ...
+   1'  )   as yqld where 2489  =  2489
+   1'||  (  select 'vwop' where 8536  =  8536 or 5356  =    (  select count  (  *  )   from sysusers as sys1,sysu...
+   1   )    )    as kgit where 1919  =  1919 and char  (  109  )  ||char  (  79  )  ||char  (  70  )  ||char  (  ...
+ [xss_dl label=0]
+   <li><a href="/wiki/Semantics_(computer_science)" title="Semantics (computer science)">Semantics </a> </li> </u...
+   <li><a href="/wiki/Intrusion_detection_system" title="Intrusion detection system">Intrusion detection system <...
+   <li><a href="#CITEREFRussellNorvig2003">Russell &amp; Norvig 2003 </a>, pp.&#160;649–788, </li>
+   	 </span> <span class="reference-text"><a href="#CITEREFRussellNorvig2009">Russell &amp; Norvig 2009 </a>. 
+    </p><p>In the twenty-first century, AI techniques have experienced a resurgence following concurrent advances...
+   <li><cite id="CITEREFBBC_News2006" class="citation news"><a rel="nofollow" class="external text" href="http://...
+   <link rel="stylesheet" href="/w/load.php?lang=en&amp;modules=site.styles&amp;only=styles&amp;skin=vector"/>
+   <li><a href="/wiki/Panpsychism" title="Panpsychism">Panpsychism </a> </li>
+   <li><a href="/wiki/Automated_restaurant" title="Automated restaurant">Food service </a> </li>
+   <li><a href="/wiki/Machine_translation" title="Machine translation">Machine translation </a> </li>
+   <p>Neural networks were inspired by the architecture of neurons in the human brain. A simple "neuron" <i>N </i...
+   			<ul><li id="t-whatlinkshere"><a href="/wiki/Special:WhatLinksHere/Artificial_intelligence" title="List of a...
+ [xss_dl label=1]
+   <svg><meta onload=alert(1)></meta>
+   <rp onpointerout=alert(1)>XSS</rp>
+   <head onkeyup="alert(1)" contenteditable>test</head>
+   <tr onpointermove=alert(1)>XSS</tr>
+   <aside onblur=alert(1) tabindex=1 id=x></aside><input autofocus>
+   <progress onbeforepaste="alert(1)" contenteditable>test</progress>
+   <var onpointerup=alert(1)>XSS</var>
+   <spacer id=x tabindex=1 onbeforeactivate=alert(1)></spacer>
+   <textarea onpointerup=alert(1)>XSS</textarea>
+   <acronym onmouseleave="alert(1)">test</acronym>
+   <img ondblclick="alert(1)">test</img>
+   <style>:target {transform: rotate(180deg);}</style><noscript id=x style="transition:transform 2s" ontransition...
+
+
+== 2. NORMALIZATION INFO-LOSS ==
+Rows changed by URL-decode/HTML-unescape: 893 / 44447 (2.0%); by label: {0: 875, 1: 18}
+
+Raw -> decoded examples (10 per label):
+ label=0
+   RAW : 	 </span> <span class="reference-text"><cite class="citation news">Dina Bass (20 September...
+   DEC : 	 </span> <span class="reference-text"><cite class="citation news">Dina Bass (20 September...
+   RAW : 	 </span> </a> </i>&#93; </sup>, including <a href="/wiki/Computer_vision" title="Computer...
+   DEC : 	 </span> </a> </i>] </sup>, including <a href="/wiki/Computer_vision" title="Computer vis...
+   RAW : 	 </span> <span class="reference-text"><cite class="citation web"><a rel="nofollow" class=...
+   DEC : 	 </span> <span class="reference-text"><cite class="citation web"><a rel="nofollow" class=...
+   RAW :  </p><p>A classifier can be trained in various ways; there are many statistical and <a hre...
+   DEC :  </p><p>A classifier can be trained in various ways; there are many statistical and <a hre...
+   RAW : <p>Interest in <a href="/wiki/Artificial_neural_network" title="Artificial neural network"...
+   DEC : <p>Interest in <a href="/wiki/Artificial_neural_network" title="Artificial neural network"...
+   RAW : 	 </span>. </cite><span title="ctx_ver=Z39.88-2004&amp;rft_val_fmt=info%3Aofi%2Ffmt%3Akev%...
+   DEC : 	 </span>. </cite><span title="ctx_ver=Z39.88-2004&rft_val_fmt=info:ofi/fmt:kev:mtx:book&r...
+   RAW : <li><cite id="CITEREFKahnemanSlovicTversky1982" class="citation book"><a href="/wiki/Danie...
+   DEC : <li><cite id="CITEREFKahnemanSlovicTversky1982" class="citation book"><a href="/wiki/Danie...
+   RAW : <li><cite id="CITEREFLenatGuha1989" class="citation book"><a href="/wiki/Douglas_Lenat" ti...
+   DEC : <li><cite id="CITEREFLenatGuha1989" class="citation book"><a href="/wiki/Douglas_Lenat" ti...
+   RAW : 	 </span>. </cite><span title="ctx_ver=Z39.88-2004&amp;rft_val_fmt=info%3Aofi%2Ffmt%3Akev%...
+   DEC : 	 </span>. </cite><span title="ctx_ver=Z39.88-2004&rft_val_fmt=info:ofi/fmt:kev:mtx:journa...
+   RAW : 	 </span> <span class="reference-text"><cite class="citation book"><a href="/wiki/Stuart_J...
+   DEC : 	 </span> <span class="reference-text"><cite class="citation book"><a href="/wiki/Stuart_J...
+ label=1
+   RAW : %2A%28%7C%28mail%3D%2A%29%29
+   DEC : *(|(mail=*))
+   RAW : <svg><script xlink:href=data&colon;,window.open('https://www.google.com/')></script
+   DEC : <svg><script xlink:href=data:,window.open('https://www.google.com/')></script
+   RAW : <A HREF="http://%77%77%77%2E%67%6F%6F%67%6C%65%2E%63%6F%6D"></A>
+   DEC : <A HREF="http://www.google.com"></A>
+   RAW : <iframe src=javascript&colon;alert&lpar;document&period;location&rpar;>
+   DEC : <iframe src=javascript:alert(document.location)>
+   RAW : <input/onmouseover="javaSCRIPT&colon;confirm&lpar;1&rpar;"
+   DEC : <input/onmouseover="javaSCRIPT:confirm(1)"
+   RAW : %27 or 1  =  1
+   DEC : ' or 1  =  1
+   RAW : <a aa aaa aaaa aaaaa aaaaaa aaaaaaa aaaaaaaa aaaaaaaaa aaaaaaaaaa href=j&#97v&#97script:&#...
+   DEC : <a aa aaa aaaa aaaaa aaaaaa aaaaaaa aaaaaaaa aaaaaaaaa aaaaaaaaaa href=javascript:alert(1)...
+   RAW : <img src=x onerror="&#0000106&#0000097&#0000118&#0000097&#0000115&#0000099&#0000114&#00001...
+   DEC : <img src=x onerror="javascript:alert('XSS')">
+   RAW : <IMG SRC=javascript:alert(&quot;&quot;)>
+   DEC : <IMG SRC=javascript:alert("")>
+   RAW : <iframe src="data:text/html,%3C%73%63%72%69%70%74%3E%61%6C%65%72%74%28%31%29%3C%2F%73%63%7...
+   DEC : <iframe src="data:text/html,<script>alert(1)</script>"></iframe>
+
+Attack-pattern visibility, raw vs decoded (malicious rows):
+  visible in raw: 0.804   visible after decode: 0.805   only after decode: 2   lost by decode: 0
+Benign rows: pattern in raw 0.026, after decode 0.026
+
+Lowercasing check: malicious rows whose case pattern differs from lowercase: 8.2%
+  (char n-grams run on lowercased text; case-obfuscation like <ScRiPt> is therefore neutralized, mixed-case info is dropped.)
