@@ -1,0 +1,21 @@
+
+===== Scenario A: train sqliv3+httpparams -> test xss_dl =====
+train n=23885, val n=5110, held-out n=10377 (malicious=7285), held-out text overlap with training texts: 0.0%
+model     ROC-AUC   PR-AUC  macroF1    prec  recall     FPR   (threshold from training-source validation: val FPR / thr)
+RF         0.4815   0.7186   0.2306  0.3725  0.0026  0.0103   (0.0100 / 0.247)
+MLP        0.7769   0.8215   0.2303  0.3396  0.0025  0.0113   (0.0041 / 0.148)
+1D-CNN     0.5786   0.7372   0.2503  0.7958  0.0209  0.0126   (0.0057 / 0.240)
+
+===== Scenario B: train xss_dl+httpparams -> test sqliv3 =====
+train n=12763, val n=2750, held-out n=26096 (malicious=9386), held-out text overlap with training texts: 0.0%
+model     ROC-AUC   PR-AUC  macroF1    prec  recall     FPR   (threshold from training-source validation: val FPR / thr)
+RF         0.6163   0.4155   0.3977  0.5833  0.0075  0.0030   (0.0097 / 0.270)
+MLP        0.4631   0.3188   0.3973  0.7412  0.0067  0.0013   (0.0036 / 0.439)
+1D-CNN     0.7825   0.7330   0.5152  0.9408  0.1303  0.0046   (0.0079 / 0.011)
+
+===== Scenario C: train sqliv3+xss_dl -> test httpparams (benign only) =====
+train n=25576, val n=5474, held-out n=7974 (malicious=0), held-out text overlap with training texts: 0.0%
+model     ROC-AUC   PR-AUC  macroF1    prec  recall     FPR   (threshold from training-source validation: val FPR / thr)
+RF            n/a      n/a      n/a     n/a     n/a  0.0278   (0.0098 / 0.307)
+MLP           n/a      n/a      n/a     n/a     n/a  0.0157   (0.0087 / 0.173)
+1D-CNN        n/a      n/a      n/a     n/a     n/a  0.0167   (0.0077 / 0.188)

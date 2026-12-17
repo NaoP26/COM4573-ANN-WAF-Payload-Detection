@@ -31,6 +31,19 @@ Test set: 6,668 payloads (2,501 malicious). Full tables, bootstrap intervals and
 - **Obfuscated variants** of the test payloads (single and double URL encoding, mixed case, HTML entities, SQL inline comments) are detected with recall of at least 0.997 by all models. This is largely an effect of the normalization step (iterative URL decoding, HTML unescaping, lowercasing), not of the models themselves.
 - **Label noise:** the only two attacks missed by all three models are single words (`limit`, `bfilename`) that do not look like attacks, which suggests mislabeled samples in the source data.
 
+### Cross-source test
+To check whether high test scores reflect attack detection or the style of the data sources, each model was retrained on two sources and tested on the third (whole held-out source; vectorizer, vocabulary and threshold come from the training sources only). Details: [`reports/cross_source.txt`](reports/cross_source.txt), code: `src/cross_source.py`.
+
+| Scenario (train → test) | Metric | RF | MLP | 1D-CNN |
+|---|---|---|---|---|
+| A: SQLi + benign names → XSS | ROC-AUC / malicious recall | 0.48 / 0.003 | 0.78 / 0.003 | 0.58 / 0.021 |
+| B: XSS + benign names → SQLi | ROC-AUC / malicious recall | 0.62 / 0.008 | 0.46 / 0.007 | 0.78 / 0.130 |
+| C: SQLi + XSS → unseen benign source | FPR (about 0.01 on validation) | 0.028 | 0.016 | 0.017 |
+
+- Scores do not transfer to an unseen attack family or source (A, B). This is expected to some degree: a model that never saw XSS is not supposed to detect it, and A and B change the attack family and the benign style at the same time, so they do not prove that the models learned source style.
+- Scenario C changes only the benign style. The false positive rate rises by a factor of about 1.6 to 2.8 compared with validation, which is a practical warning for a WAF facing traffic that differs from the training data.
+- No model is consistently best across scenarios (single random seed).
+
 ### Limitations
 - **Weak performance on an unseen dataset.** On a separate set of SQL/JS fragments (1,105 rows) ROC-AUC is 0.79 (RF), 0.49 (MLP) and 0.57 (1D-CNN). This set labels SQL syntax, including ordinary analytical queries, as "malicious", so it does not measure attack detection cleanly. The attacks that all three models caught there were real ones (packed or obfuscated JavaScript).
 - **Source confound.** Benign and malicious samples come from different sources with very different styles (names and addresses, Wikipedia HTML, synthetic SQL). A simple classifier predicts the benign source from the text with 77% accuracy, so part of the near-perfect test scores may reflect source differences rather than attack understanding.
@@ -57,6 +70,7 @@ python src/rf_baseline.py        # Random Forest baseline, threshold chosen on v
 python src/mlp.py                # ANN-1: MLP on TF-IDF (PyTorch) -> reports/mlp_*
 python src/cnn.py                # ANN-2: 1D-CNN on character sequences (PyTorch) -> reports/cnn_*
 python src/compare.py            # comparison, bootstrap CIs and error analysis -> reports/comparison.txt, roc_pr_curves.png
+python src/cross_source.py       # cross-source test (train on two sources, test on the third) -> reports/cross_source.txt
 python src/data_audit.py         # label-quality and normalization audit -> reports/data_audit.txt
 ```
 `src/normalize.py` holds the shared normalization: iterative URL decoding and HTML unescaping, lowercasing and whitespace collapsing. Preprocessing statistics are fitted on the training set only.
