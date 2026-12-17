@@ -10,6 +10,7 @@ Binary detection of malicious HTTP payloads (SQL injection and XSS) versus benig
 - [x] ANN-1: MLP on TF-IDF (`src/mlp.py`)
 - [x] ANN-2: 1D-CNN on character sequences (`src/cnn.py`)
 - [x] Model comparison and error analysis (`src/compare.py` -> `reports/comparison.txt`)
+- [x] Latency and multi-seed repeat (`src/latency.py`, `src/multi_seed.py`)
 - [ ] Final report
 
 ## Results
@@ -22,14 +23,33 @@ All three models use the same cleaned data (44,447 payloads, 37.5% malicious), t
 | ANN-1: MLP | TF-IDF char 2-5-grams | 0.9996 | 0.9968 | 0.9948 | 0.9972 | 0.0031 | 13 / 7 |
 | ANN-2: 1D-CNN | character sequences | 0.9999 | 0.9968 | 0.9944 | 0.9976 | 0.0034 | 14 / 6 |
 
-Test set: 6,668 payloads (2,501 malicious). Full tables, bootstrap intervals and error analysis: [`reports/comparison.txt`](reports/comparison.txt). Curves: [`reports/roc_pr_curves.png`](reports/roc_pr_curves.png), [`reports/mlp_loss_curves.png`](reports/mlp_loss_curves.png), [`reports/cnn_loss_curves.png`](reports/cnn_loss_curves.png).
+The table is a single run (seed 42). Mean ± standard deviation over 5 model seeds (42-46, same split, threshold re-selected on validation for every seed; [`reports/multi_seed.txt`](reports/multi_seed.txt), code `src/multi_seed.py`):
+
+| Model | ROC-AUC | macro-F1 | Malicious precision | Malicious recall | FPR |
+|---|---|---|---|---|---|
+| Random Forest | 0.9998 ± 0.0000 | 0.9946 ± 0.0004 | 0.9874 ± 0.0009 | 0.9992 ± 0.0000 | 0.0077 ± 0.0006 |
+| ANN-1: MLP | 0.9998 ± 0.0001 | 0.9960 ± 0.0010 | 0.9924 ± 0.0026 | 0.9978 ± 0.0004 | 0.0046 ± 0.0016 |
+| ANN-2: 1D-CNN | 0.9999 ± 0.0000 | 0.9947 ± 0.0016 | 0.9882 ± 0.0042 | 0.9986 ± 0.0008 | 0.0072 ± 0.0026 |
+
+Seed 42 was a favorable run for the 1D-CNN (FPR 0.0034 against a five-seed mean of 0.0072), so the single-run table should not be read as a ranking. Test set: 6,668 payloads (2,501 malicious). Full tables, bootstrap intervals and error analysis: [`reports/comparison.txt`](reports/comparison.txt). Curves: [`reports/roc_pr_curves.png`](reports/roc_pr_curves.png), [`reports/mlp_loss_curves.png`](reports/mlp_loss_curves.png), [`reports/cnn_loss_curves.png`](reports/cnn_loss_curves.png).
 
 ### Findings
-- **The three models rank payloads equally well.** ROC-AUC and PR-AUC are nearly identical. The differences in the table come mostly from where the validation-selected threshold lands: the neural networks give fewer false alarms, the Random Forest misses fewer attacks. Bootstrap resampling supports this trade-off, but it does not show that one model is better overall.
+- **The three models rank payloads equally well.** ROC-AUC and PR-AUC are nearly identical. The differences in the table come mostly from where the validation-selected threshold lands: the Random Forest has the highest recall and the highest FPR, the MLP has the lowest FPR over five seeds, and the 1D-CNN's FPR varies from seed to seed (14 to 41 false positives) and on average is close to the Random Forest's. The validation-selected threshold of the 1D-CNN ranges from 0.027 to 0.141 across seeds. A single run (as in the first table) therefore overstates the neural networks' advantage; this does not show that one model is better overall.
 - **The MLP and the 1D-CNN are statistically indistinguishable** on this test set. Because they differ in both architecture and input representation, their difference cannot be attributed to one of the two.
 - **Results hold on a similarity-filtered test subset** (test payloads whose cosine similarity to the training set is below 0.9), so they do not rely only on near-duplicates.
 - **Obfuscated variants** of the test payloads (single and double URL encoding, mixed case, HTML entities, SQL inline comments) are detected with recall of at least 0.997 by all models. This is largely an effect of the normalization step (iterative URL decoding, HTML unescaping, lowercasing), not of the models themselves.
 - **Label noise:** the only two attacks missed by all three models are single words (`limit`, `bfilename`) that do not look like attacks, which suggests mislabeled samples in the source data.
+
+### Latency and size
+Measured on one laptop (Intel CPU, 1 thread; RTX 4080 Laptop GPU), 500 real test payloads, end to end (normalization, features, model). Absolute values vary by about 2x between runs on this machine; the ranking was stable. The neural networks were timed with untrained weights of the same architecture (latency depends on architecture, not on weights). Details: [`reports/latency.txt`](reports/latency.txt), code: `src/latency.py`.
+
+| Model | Median per request (CPU) | Throughput (CPU, batched) | Size |
+|---|---|---|---|
+| Random Forest | 27.3 ms | 2,337 req/s | 40.4 MB |
+| MLP | 10.6 ms | 529 req/s | 21.4M parameters (85.6 MB) |
+| 1D-CNN | 0.83 ms | 1,935 req/s | 71,745 parameters (0.29 MB) |
+
+The MLP's large first layer (167,041 TF-IDF features) makes it the largest and, on CPU, the slowest in throughput; the 1D-CNN is the smallest and has the lowest single-request latency. On GPU the 1D-CNN reaches 25,856 req/s.
 
 ### Cross-source test
 To check whether high test scores reflect attack detection or the style of the data sources, each model was retrained on two sources and tested on the third (whole held-out source; vectorizer, vocabulary and threshold come from the training sources only). Details: [`reports/cross_source.txt`](reports/cross_source.txt), code: `src/cross_source.py`.
@@ -42,15 +62,15 @@ To check whether high test scores reflect attack detection or the style of the d
 
 - Scores do not transfer to an unseen attack family or source (A, B). This is expected to some degree: a model that never saw XSS is not supposed to detect it, and A and B change the attack family and the benign style at the same time, so they do not prove that the models learned source style.
 - Scenario C changes only the benign style. The false positive rate rises by a factor of about 1.6 to 2.8 compared with validation, which is a practical warning for a WAF facing traffic that differs from the training data.
-- No model is consistently best across scenarios (single random seed).
+- No model is consistently best across scenarios (single random seed; these scenarios were not repeated over seeds).
 
 ### Limitations
-- **Weak performance on an unseen dataset.** On a separate set of SQL/JS fragments (1,105 rows) ROC-AUC is 0.79 (RF), 0.49 (MLP) and 0.57 (1D-CNN). This set labels SQL syntax, including ordinary analytical queries, as "malicious", so it does not measure attack detection cleanly. The attacks that all three models caught there were real ones (packed or obfuscated JavaScript).
+- **Weak performance on an unseen dataset.** On a separate set of SQL/JS fragments (1,105 rows) ROC-AUC is 0.77 ± 0.02 (RF), 0.51 ± 0.02 (MLP) and 0.65 ± 0.05 (1D-CNN) over five seeds (RF > 1D-CNN > MLP in every seed). Malicious recall there is 0.17 / 0.11 / 0.35 and FPR 0.04 / 0.004 / 0.089. This set labels SQL syntax, including ordinary analytical queries, as "malicious", so it does not measure attack detection cleanly. The attacks that all three models caught there were real ones (packed or obfuscated JavaScript).
 - **Source confound.** Benign and malicious samples come from different sources with very different styles (names and addresses, Wikipedia HTML, synthetic SQL). A simple classifier predicts the benign source from the text with 77% accuracy, so part of the near-perfect test scores may reflect source differences rather than attack understanding.
 - **Near-duplicate attack templates:** about 15% of test payloads (36% of malicious ones) have a training neighbor with cosine similarity of at least 0.9.
-- **Small number of errors** (2 to 32 per model), a single random seed, and a label-conflict filter whose effect was not measured.
+- **Small number of errors** (2 to 32 per model), five seeds for the main table (one for the cross-source test), and a label-conflict filter whose effect was not measured.
 - The MLP uses feature scaling without mean-centering (to keep the TF-IDF matrix sparse), and the 1D-CNN truncates payloads at 213 characters (95th percentile of the training lengths).
-- Not evaluated: real WAF traffic, latency, and adaptive attackers who craft payloads against the model.
+- Not evaluated: real WAF traffic and adaptive attackers who craft payloads against the model.
 
 ## Data
 Public Kaggle datasets (not redistributed here; check each dataset's license):
@@ -71,6 +91,8 @@ python src/mlp.py                # ANN-1: MLP on TF-IDF (PyTorch) -> reports/mlp
 python src/cnn.py                # ANN-2: 1D-CNN on character sequences (PyTorch) -> reports/cnn_*
 python src/compare.py            # comparison, bootstrap CIs and error analysis -> reports/comparison.txt, roc_pr_curves.png
 python src/cross_source.py       # cross-source test (train on two sources, test on the third) -> reports/cross_source.txt
+python src/multi_seed.py         # 5-seed repeat of all three models -> reports/multi_seed.txt
+python src/latency.py            # latency, throughput and model size -> reports/latency.txt
 python src/data_audit.py         # label-quality and normalization audit -> reports/data_audit.txt
 ```
 `src/normalize.py` holds the shared normalization: iterative URL decoding and HTML unescaping, lowercasing and whitespace collapsing. Preprocessing statistics are fitted on the training set only.

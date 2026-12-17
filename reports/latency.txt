@@ -1,0 +1,27 @@
+Hardware: CPU=Intel64 Family 6 Model 183 Stepping 1, GenuineIntel; GPU=NVIDIA GeForce RTX 4080 Laptop GPU; torch=2.5.1+cu121; sklearn single-thread (n_jobs=1); torch CPU threads=1
+features=167041, vocab=110, seq_len=213
+
+Model size: RF pickle 40.4 MB | MLP 21,389,697 parameters (85.6 MB fp32) | 1D-CNN 71,745 parameters (0.29 MB fp32)
+
+== SINGLE REQUEST (batch=1), 500 real test payloads, milliseconds ==
+Preprocessing (normalize + features):
+  TF-IDF + scaling (RF input is unscaled TF-IDF; scaling adds little)   median   0.634  p95   1.398  p99   1.957
+  character-sequence encoding (1D-CNN)                                  median   0.010  p95   0.035  p99   0.066
+Model only, CPU single thread:
+  Random Forest predict_proba (300 trees)                               median  26.718  p95  34.108  p99  37.013
+  MLP forward (sparse row -> dense -> net)                              median   9.495  p95   9.748  p99  10.352
+  1D-CNN forward                                                        median   0.807  p95   0.880  p99   0.929
+End to end (preprocess + model + score), CPU single thread:
+  Random Forest                                                         median  27.299  p95  29.791  p99  32.250
+  MLP                                                                   median  10.613  p95  11.193  p99  11.963
+  1D-CNN                                                                median   0.833  p95   0.935  p99   0.996
+End to end on GPU (includes host->device copy), batch=1:
+  MLP                                                                   median   1.689  p95   2.172  p99   2.870
+  1D-CNN                                                                median   0.795  p95   0.863  p99   0.915
+
+== BATCHED THROUGHPUT, 2,048 test payloads, requests per second (end to end) ==
+  RF, CPU 1 thread:          2337
+  MLP, CPU 1 thread:          529
+  1D-CNN, CPU 1 thread:      1935
+  MLP, GPU:                   920
+  1D-CNN, GPU:              25856

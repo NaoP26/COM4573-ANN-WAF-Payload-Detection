@@ -1,0 +1,37 @@
+seed 42 RF      thr=0.247 best_epoch=None | test AUC=0.9999 F1=0.9946 prec=0.9874 rec=0.9992 FPR=0.0077 FP/FN=32/2 | lexical AUC=0.786 rec=0.171
+seed 42 MLP     thr=0.181 best_epoch=1 | test AUC=0.9996 F1=0.9968 prec=0.9948 rec=0.9972 FPR=0.0031 FP/FN=13/7 | lexical AUC=0.490 rec=0.105
+seed 42 1D-CNN  thr=0.141 best_epoch=4 | test AUC=0.9999 F1=0.9968 prec=0.9944 rec=0.9976 FPR=0.0034 FP/FN=14/6 | lexical AUC=0.569 rec=0.257
+seed 43 RF      thr=0.227 best_epoch=None | test AUC=0.9998 F1=0.9939 prec=0.9858 rec=0.9992 FPR=0.0086 FP/FN=36/2 | lexical AUC=0.755 rec=0.210
+seed 43 MLP     thr=0.116 best_epoch=1 | test AUC=0.9997 F1=0.9957 prec=0.9917 rec=0.9976 FPR=0.0050 FP/FN=21/6 | lexical AUC=0.515 rec=0.105
+seed 43 1D-CNN  thr=0.048 best_epoch=6 | test AUC=0.9999 F1=0.9946 prec=0.9874 rec=0.9992 FPR=0.0077 FP/FN=32/2 | lexical AUC=0.698 rec=0.390
+seed 44 RF      thr=0.243 best_epoch=None | test AUC=0.9999 F1=0.9947 prec=0.9877 rec=0.9992 FPR=0.0074 FP/FN=31/2 | lexical AUC=0.777 rec=0.162
+seed 44 MLP     thr=0.181 best_epoch=1 | test AUC=0.9998 F1=0.9957 prec=0.9913 rec=0.9980 FPR=0.0053 FP/FN=22/5 | lexical AUC=0.515 rec=0.105
+seed 44 1D-CNN  thr=0.040 best_epoch=8 | test AUC=0.9999 F1=0.9957 prec=0.9901 rec=0.9992 FPR=0.0060 FP/FN=25/2 | lexical AUC=0.656 rec=0.390
+seed 45 RF      thr=0.247 best_epoch=None | test AUC=0.9999 F1=0.9949 prec=0.9881 rec=0.9992 FPR=0.0072 FP/FN=30/2 | lexical AUC=0.767 rec=0.152
+seed 45 MLP     thr=0.080 best_epoch=1 | test AUC=0.9998 F1=0.9947 prec=0.9889 rec=0.9980 FPR=0.0067 FP/FN=28/5 | lexical AUC=0.501 rec=0.095
+seed 45 1D-CNN  thr=0.038 best_epoch=7 | test AUC=0.9999 F1=0.9931 prec=0.9839 rec=0.9992 FPR=0.0098 FP/FN=41/2 | lexical AUC=0.635 rec=0.390
+seed 46 RF      thr=0.250 best_epoch=None | test AUC=0.9998 F1=0.9947 prec=0.9877 rec=0.9992 FPR=0.0074 FP/FN=31/2 | lexical AUC=0.747 rec=0.152
+seed 46 MLP     thr=0.058 best_epoch=2 | test AUC=0.9999 F1=0.9973 prec=0.9952 rec=0.9980 FPR=0.0029 FP/FN=12/5 | lexical AUC=0.535 rec=0.114
+seed 46 1D-CNN  thr=0.027 best_epoch=9 | test AUC=0.9999 F1=0.9933 prec=0.9854 rec=0.9980 FPR=0.0089 FP/FN=37/5 | lexical AUC=0.667 rec=0.305
+
+===== MEAN ± STD over 5 model seeds (split fixed) =====
+
+[TEST]
+model             ROC-AUC           PR-AUC         macro-F1        precision           recall              FPR
+RF        0.9998 ± 0.0000  0.9998 ± 0.0000  0.9946 ± 0.0004  0.9874 ± 0.0009  0.9992 ± 0.0000  0.0077 ± 0.0006
+MLP       0.9998 ± 0.0001  0.9997 ± 0.0001  0.9960 ± 0.0010  0.9924 ± 0.0026  0.9978 ± 0.0004  0.0046 ± 0.0016
+1D-CNN    0.9999 ± 0.0000  0.9999 ± 0.0000  0.9947 ± 0.0016  0.9882 ± 0.0042  0.9986 ± 0.0008  0.0072 ± 0.0026
+
+[TEST, similarity-filtered]
+model             ROC-AUC           PR-AUC         macro-F1        precision           recall              FPR
+RF        0.9997 ± 0.0001  0.9995 ± 0.0001  0.9927 ± 0.0004  0.9806 ± 0.0013  0.9987 ± 0.0000  0.0077 ± 0.0005
+MLP       0.9996 ± 0.0002  0.9994 ± 0.0002  0.9946 ± 0.0014  0.9880 ± 0.0041  0.9965 ± 0.0006  0.0047 ± 0.0016
+1D-CNN    0.9998 ± 0.0000  0.9997 ± 0.0001  0.9933 ± 0.0019  0.9829 ± 0.0058  0.9979 ± 0.0012  0.0068 ± 0.0023
+
+[UNSEEN LEXICAL SET]
+model             ROC-AUC           PR-AUC         macro-F1        precision           recall              FPR
+RF        0.7664 ± 0.0154  0.2550 ± 0.0110  0.5782 ± 0.0120  0.3082 ± 0.0202  0.1695 ± 0.0237  0.0398 ± 0.0028
+MLP       0.5114 ± 0.0171  0.2494 ± 0.0145  0.5682 ± 0.0065  0.7419 ± 0.0987  0.1048 ± 0.0067  0.0040 ± 0.0020
+1D-CNN    0.6451 ± 0.0484  0.3118 ± 0.0523  0.6180 ± 0.0263  0.2912 ± 0.0447  0.3467 ± 0.0623  0.0888 ± 0.0133
+
+Test FP / FN per seed: RF: 32/2,36/2,31/2,30/2,31/2; MLP: 13/7,21/6,22/5,28/5,12/5; 1D-CNN: 14/6,32/2,25/2,41/2,37/5
