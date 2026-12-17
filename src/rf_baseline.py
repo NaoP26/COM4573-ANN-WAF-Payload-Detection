@@ -26,6 +26,8 @@ for n_est in (100, 300):                                       # small search, s
 _, n_est, rf = best; print("selected n_estimators =", n_est)
 
 p = {k: rf.predict_proba(X[k])[:, 1] for k in ("val", "test", "rob")}
+p["ob"] = rf.predict_proba(vec.transform(pd.read_csv(D/"robustness_obfuscated.csv", keep_default_na=False).text.map(norm)))[:, 1]
+R = D.parents[1]/"reports"; R.mkdir(exist_ok=True); np.savez(R/"rf_probs.npz", **p)   # saved for the model comparison
 # threshold on validation: max malicious recall subject to FPR <= 1%
 cand = np.unique(p["val"]); ok = []
 for t in cand:

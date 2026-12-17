@@ -1,0 +1,110 @@
+Thresholds (selected on validation, max recall at FPR<=1%): RF=0.2467, MLP=0.1808, 1D-CNN=0.1414
+
+== TEST ==
+model     ROC-AUC   PR-AUC  macroF1    prec  recall     FPR    FP    FN
+RF         0.9999   0.9998   0.9946  0.9874  0.9992  0.0077    32     2
+MLP        0.9996   0.9996   0.9968  0.9948  0.9972  0.0031    13     7
+1D-CNN     0.9999   0.9998   0.9968  0.9944  0.9976  0.0034    14     6
+
+== TEST, similarity-filtered (max cosine < 0.9) ==
+model     ROC-AUC   PR-AUC  macroF1    prec  recall     FPR    FP    FN
+RF         0.9998   0.9995   0.9928  0.9808  0.9987  0.0076    31     2
+MLP        0.9994   0.9991   0.9956  0.9918  0.9956  0.0032    13     7
+1D-CNN     0.9998   0.9996   0.9958  0.9918  0.9962  0.0032    13     6
+
+== UNSEEN LEXICAL SET ==
+model     ROC-AUC   PR-AUC  macroF1    prec  recall     FPR    FP    FN
+RF         0.7855   0.2712   0.5813  0.3214  0.1714  0.0380    38    87
+MLP        0.4899   0.2596   0.5703  0.8462  0.1048  0.0020     2    94
+1D-CNN     0.5689   0.2244   0.5861  0.2477  0.2571  0.0820    82    78
+
+== OBFUSCATED VARIANTS: malicious recall (FPR in brackets) ==
+technique                  RF              MLP           1D-CNN
+html_entity   1.0000 (0.0022)  0.9982 (0.0086)  0.9991 (0.0065)
+mixed_case    0.9992 (0.0077)  0.9972 (0.0031)  0.9976 (0.0029)
+sql_comment   0.9985 (0.7322)  0.9971 (0.5893)  0.9978 (0.6691)
+url_double    0.9992 (0.0077)  0.9972 (0.0031)  0.9976 (0.0034)
+url_once      0.9992 (0.0077)  0.9972 (0.0031)  0.9976 (0.0034)
+
+== BOOTSTRAP 95% CI on TEST (1000 resamples) ==
+RF       macro-F1 0.9945 [0.9926, 0.9963]   FPR 0.0077 [0.0050, 0.0106]   recall 0.9992 [0.9980, 1.0000]
+MLP      macro-F1 0.9968 [0.9954, 0.9981]   FPR 0.0031 [0.0014, 0.0049]   recall 0.9972 [0.9950, 0.9988]
+1D-CNN   macro-F1 0.9968 [0.9953, 0.9981]   FPR 0.0034 [0.0017, 0.0051]   recall 0.9976 [0.9956, 0.9992]
+Paired differences (same resamples), share of resamples where first model is better:
+  MLP vs RF: macro-F1 higher in 97.6%; FPR lower in 99.7%; recall higher in 0.0%
+  1D-CNN vs RF: macro-F1 higher in 98.0%; FPR lower in 99.5%; recall higher in 0.0%
+  1D-CNN vs MLP: macro-F1 higher in 50.2%; FPR lower in 38.6%; recall higher in 55.1%
+
+== ERROR ANALYSIS (TEST) ==
+
+False positives (benign flagged):
+  counts: RF=32, MLP=13, 1D-CNN=14
+  made by all three: 1; only RF: 28; only MLP: 9; only 1D-CNN: 11
+  by source: RF: httpparams=18, sqliv3=13, xss_dl=1; MLP: httpparams=5, xss_dl=4, sqliv3=4; 1D-CNN: sqliv3=7, httpparams=4, xss_dl=3
+  base rate of that class by source: sqliv3=2457, httpparams=1245, xss_dl=465
+  examples missed/flagged by all three models:
+    - sandler
+  examples where models disagree (model that erred): 
+    - [RF] SELECT * FROM mine ORDER BY so
+    - [MLP]     </nav>
+    - [RF] 2j2st1
+    - [RF,1D-CNN] ojs
+    - [RF] SELECT user_id, meta_key, meta_value FROM wp_usermeta WHERE user_id IN  ( 1 )  ORDER BY umeta_id ASC
+    - [1D-CNN] 0" encoding  =  "utf-8" ?>   <_filter>  <![CDATA[insert]]>  </_filter>   <_filter>  <![CDATA[signup]
+
+False negatives (attacks missed):
+  counts: RF=2, MLP=7, 1D-CNN=6
+  made by all three: 2; only RF: 0; only MLP: 4; only 1D-CNN: 3
+  by source: RF: sqliv3=2; MLP: sqliv3=5, xss_dl=2; 1D-CNN: sqliv3=5, xss_dl=1
+  base rate of that class by source: sqliv3=1373, xss_dl=1128
+  examples missed/flagged by all three models:
+    - limit
+    - bfilename
+  examples where models disagree (model that erred): 
+    - [1D-CNN] 1' in boolean mode  ) 
+    - [MLP] <?xml:namespace prefix="t" ns="urn:schemas-microsoft-com:time"> <?import namespace="t" implementatio
+    - [MLP] insert into users  (  login, password, level  )   values  (   char  (  0x70  )   + char  (  0x65  ) 
+    - [MLP] <Input value = "" type = text>
+    - [1D-CNN] <META HTTP-EQUIV="refresh" CONTENT="0;url=data:text/html base64,PHNjcmlwdD5hbGVydCgnWFNTJyk8L3Njcmlw
+    - [MLP] or 'whatever' in   (  'whatever'  ) 
+
+Per-source FPR / recall on TEST:
+  httpparams  RF      FPR=0.0145 (n=1245)  recall=n/a (no malicious)
+  httpparams  MLP     FPR=0.0040 (n=1245)  recall=n/a (no malicious)
+  httpparams  1D-CNN  FPR=0.0032 (n=1245)  recall=n/a (no malicious)
+  sqliv3      RF      FPR=0.0053 (n=2457)  recall=0.9985 (n=1373)
+  sqliv3      MLP     FPR=0.0016 (n=2457)  recall=0.9964 (n=1373)
+  sqliv3      1D-CNN  FPR=0.0028 (n=2457)  recall=0.9964 (n=1373)
+  xss_dl      RF      FPR=0.0022 (n=465)  recall=1.0000 (n=1128)
+  xss_dl      MLP     FPR=0.0086 (n=465)  recall=0.9982 (n=1128)
+  xss_dl      1D-CNN  FPR=0.0065 (n=465)  recall=0.9991 (n=1128)
+
+== UNSEEN LEXICAL SET: error analysis ==
+malicious: 105; caught by RF/MLP/CNN: 18/11/27; caught by none: 69; by all: 8
+examples of malicious fragments missed by all three:
+    - select prod_subcategory_desc as category, calendar_month_desc as month, amount_sold as sales, sum(amount_sold)
+    - select prod_subcategory_desc as category, calendar_month_desc as month, amount_sold as sales, sum(amount_sold)
+    - select prod_subcategory_desc as subcategory, calendar_month_desc as month, amount_sold as sales, sum(amount_so
+    - select prod_subcategory_desc as subcategory, calendar_month_desc as month, amount_sold as sales, sum(amount_so
+    - select prod_subcategory_desc as subcategory, calendar_month_desc as month, amount_sold as sales, sum(amount_so
+    - select prod_subcategory_desc as subcategory, calendar_month_desc as month, amount_sold as sales, sum(amount_so
+    - select prod_subcategory_desc as subcategory, calendar_quarter_desc as quarter, calendar_month_desc as month, a
+    - select pms1.prod_subcategory_desc as subcategory, pms1.calendar_quarter_desc as quarter, pms1.calendar_month_d
+    - select prod_subcategory_desc as subcategory, calendar_quarter_desc as quarter, calendar_month_desc as month, a
+    - select prod_subcategory_desc as subcategory, calendar_quarter_desc as quarter, calendar_month_desc as month, a
+examples caught by all three:
+    - eval(function(p,a,c,k,e,d){e=function(c){return(c<a?'':e(parseint(c/a)))+((c=c%a)>35?string.fromcharcode(c+29)
+    - <!-- . --><sc ript>var ar="=2}cd8 pvsyw:aleetcbnfb6u>1<,)h.r3'niao0 g;/{m["(t]";try{'qwe'.length(1);}catch(a){
+    - el=document.createelement("div");el.innerhtml="referenceerr";try{try{a1=a2}catch(a){b[2]=21};}catch(a){k=el.in
+    - if (typeof(redef_colors)=="undefined") { var div_colors = new array('#4b8272', '#81787f', '#832f83', '#887f74'
+    - document.write('<if rame src="hxxp://vnbuyta.co.be/forum.php?tp=675eafec431b1f72" width="1" height="1" framebo
+benign flagged (FP) by at least two models:
+  count: 22
+    - added [bug](http://pad.lv/778750)
+    - or possibly http://askubuntu.com/questions/1207/how-can-i-install-ubuntu-without-cd
+    - can you post your `/etc/fstab` on http://pastebin.ubuntu.com and give us a link to your paste?
+    - 13.04 or 12.04?
+    - apt-get --reinstall install mysql-server-x.x did the job for me.
+    - source: http://www.linuxquestions.org/linux/answers/security/breaking_resetting_grub_password
+    - raring x64 = 13.04 64bit. shutdown runs cleanly as far as i can say (where's the shutdown logfile?)
+    - @linuxsudo see http://askubuntu.com/editing-help

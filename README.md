@@ -9,7 +9,8 @@ Binary detection of malicious HTTP payloads (SQL injection and XSS) versus benig
 - [x] Random Forest baseline (TF-IDF char 2–5 grams)
 - [x] ANN-1: MLP on TF-IDF (`src/mlp.py`)
 - [x] ANN-2: 1D-CNN on character sequences (`src/cnn.py`)
-- [ ] Final comparison, error analysis and report
+- [x] Model comparison and error analysis (`src/compare.py` -> `reports/comparison.txt`)
+- [ ] Final report
 
 ## Data
 Public Kaggle datasets (not redistributed here; check each dataset's license):
@@ -28,6 +29,7 @@ python src/make_obfuscated.py    # obfuscated variants of test payloads (evaluat
 python src/rf_baseline.py        # Random Forest baseline, threshold chosen on validation
 python src/mlp.py                # ANN-1: MLP on TF-IDF (PyTorch) -> reports/mlp_*
 python src/cnn.py                # ANN-2: 1D-CNN on character sequences (PyTorch) -> reports/cnn_*
+python src/compare.py            # comparison, bootstrap CIs and error analysis -> reports/comparison.txt, roc_pr_curves.png
 python src/data_audit.py         # label-quality and normalization audit -> reports/data_audit.txt
 ```
 `src/normalize.py` holds the shared normalization: iterative URL decoding and HTML unescaping, lowercasing and whitespace collapsing. Preprocessing statistics are fitted on the training set only.
