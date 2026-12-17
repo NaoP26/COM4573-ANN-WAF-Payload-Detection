@@ -52,23 +52,25 @@ Measured on one laptop (Intel CPU, 1 thread; RTX 4080 Laptop GPU), 500 real test
 The MLP's large first layer (167,041 TF-IDF features) makes it the largest and, on CPU, the slowest in throughput; the 1D-CNN is the smallest and has the lowest single-request latency. On GPU the 1D-CNN reaches 25,856 req/s.
 
 ### Cross-source test
-To check whether high test scores reflect attack detection or the style of the data sources, each model was retrained on two sources and tested on the third (whole held-out source; vectorizer, vocabulary and threshold come from the training sources only). Details: [`reports/cross_source.txt`](reports/cross_source.txt), code: `src/cross_source.py`.
+To check whether high test scores reflect attack detection or the style of the data sources, each model was retrained on two sources and tested on the third (whole held-out source; vectorizer, vocabulary and threshold come from the training sources only). Mean ± standard deviation over 5 model seeds (42-46; summary: [`reports/cross_source_seeds.txt`](reports/cross_source_seeds.txt), per-seed files `reports/cross_source*.txt`, code: `src/cross_source.py <seed>` and `src/cross_source_summary.py`).
 
 | Scenario (train → test) | Metric | RF | MLP | 1D-CNN |
 |---|---|---|---|---|
-| A: SQLi + benign names → XSS | ROC-AUC / malicious recall | 0.48 / 0.003 | 0.78 / 0.003 | 0.58 / 0.021 |
-| B: XSS + benign names → SQLi | ROC-AUC / malicious recall | 0.62 / 0.008 | 0.46 / 0.007 | 0.78 / 0.130 |
-| C: SQLi + XSS → unseen benign source | FPR (about 0.01 on validation) | 0.028 | 0.016 | 0.017 |
+| A: SQLi + benign names → XSS | ROC-AUC | 0.50 ± 0.03 | 0.78 ± 0.04 | 0.51 ± 0.09 |
+| | malicious recall | 0.006 ± 0.004 | 0.004 ± 0.001 | 0.034 ± 0.021 |
+| B: XSS + benign names → SQLi | ROC-AUC | 0.63 ± 0.04 | 0.49 ± 0.05 | 0.75 ± 0.04 |
+| | malicious recall | 0.008 ± 0.001 | 0.016 ± 0.018 | 0.096 ± 0.122 |
+| C: SQLi + XSS → unseen benign source | FPR (about 0.01 on validation) | 0.027 ± 0.001 | 0.018 ± 0.003 | 0.021 ± 0.010 |
 
 - Scores do not transfer to an unseen attack family or source (A, B). This is expected to some degree: a model that never saw XSS is not supposed to detect it, and A and B change the attack family and the benign style at the same time, so they do not prove that the models learned source style.
-- Scenario C changes only the benign style. The false positive rate rises by a factor of about 1.6 to 2.8 compared with validation, which is a practical warning for a WAF facing traffic that differs from the training data.
-- No model is consistently best across scenarios (single random seed; these scenarios were not repeated over seeds).
+- Scenario C changes only the benign style. The false positive rate rises by a factor of about 1.5 to 3 compared with validation (RF consistently the worst), which is a practical warning for a WAF facing traffic that differs from the training data.
+- No model is consistently best across scenarios: the MLP has the highest AUC in A, the 1D-CNN in B. In A the 1D-CNN is at chance level (AUC range 0.38 to 0.59). The MLP's AUC of 0.78 in A comes with a recall of 0.004, i.e. the scores rank somewhat but the validation threshold misses almost everything. The 1D-CNN's recall in B varies from 0.001 to 0.30 across seeds, so the threshold is unstable there.
 
 ### Limitations
 - **Weak performance on an unseen dataset.** On a separate set of SQL/JS fragments (1,105 rows) ROC-AUC is 0.77 ± 0.02 (RF), 0.51 ± 0.02 (MLP) and 0.65 ± 0.05 (1D-CNN) over five seeds (RF > 1D-CNN > MLP in every seed). Malicious recall there is 0.17 / 0.11 / 0.35 and FPR 0.04 / 0.004 / 0.089. This set labels SQL syntax, including ordinary analytical queries, as "malicious", so it does not measure attack detection cleanly. The attacks that all three models caught there were real ones (packed or obfuscated JavaScript).
 - **Source confound.** Benign and malicious samples come from different sources with very different styles (names and addresses, Wikipedia HTML, synthetic SQL). A simple classifier predicts the benign source from the text with 77% accuracy, so part of the near-perfect test scores may reflect source differences rather than attack understanding.
 - **Near-duplicate attack templates:** about 15% of test payloads (36% of malicious ones) have a training neighbor with cosine similarity of at least 0.9.
-- **Small number of errors** (2 to 32 per model), five seeds for the main table (one for the cross-source test), and a label-conflict filter whose effect was not measured.
+- **Small number of errors** (2 to 32 per model), five seeds for the main table and the cross-source test, and a label-conflict filter whose effect was not measured.
 - The MLP uses feature scaling without mean-centering (to keep the TF-IDF matrix sparse), and the 1D-CNN truncates payloads at 213 characters (95th percentile of the training lengths).
 - Not evaluated: real WAF traffic and adaptive attackers who craft payloads against the model.
 
@@ -91,6 +93,7 @@ python src/mlp.py                # ANN-1: MLP on TF-IDF (PyTorch) -> reports/mlp
 python src/cnn.py                # ANN-2: 1D-CNN on character sequences (PyTorch) -> reports/cnn_*
 python src/compare.py            # comparison, bootstrap CIs and error analysis -> reports/comparison.txt, roc_pr_curves.png
 python src/cross_source.py       # cross-source test (train on two sources, test on the third) -> reports/cross_source.txt
+for s in 43 44 45 46; do python src/cross_source.py $s; done; python src/cross_source_summary.py   # 5-seed summary -> reports/cross_source_seeds.txt
 python src/multi_seed.py         # 5-seed repeat of all three models -> reports/multi_seed.txt
 python src/latency.py            # latency, throughput and model size -> reports/latency.txt
 python src/data_audit.py         # label-quality and normalization audit -> reports/data_audit.txt

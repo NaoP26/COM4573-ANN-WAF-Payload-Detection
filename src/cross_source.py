@@ -5,7 +5,7 @@ Scenarios (train sources -> held-out source, whole held-out source is test):
   C: sqliv3 + xss_dl     -> httpparams   (benign-only: unseen benign style, FPR only)
 Vectorizer, vocabulary and decision threshold (max recall s.t. val FPR<=1%) come from the training sources only.
 Same models/hyper-parameters as rf_baseline.py, mlp.py and cnn.py."""
-import copy, random
+import copy, random, sys
 from collections import Counter
 from pathlib import Path
 import numpy as np, pandas as pd, torch, torch.nn as nn
@@ -16,7 +16,7 @@ from sklearn.preprocessing import StandardScaler
 from normalize import norm
 from eval_utils import pick_threshold
 
-SEED = 42; ROOT = Path(__file__).resolve().parents[1]; D = ROOT/"data/processed"; R = ROOT/"reports"
+SEED = int(sys.argv[1]) if len(sys.argv) > 1 else 42; ROOT = Path(__file__).resolve().parents[1]; D = ROOT/"data/processed"; R = ROOT/"reports"
 dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 rd = lambda n: pd.read_csv(D/f"{n}.csv", keep_default_na=False)
 tr0, va0, te0 = rd("train"), rd("val"), rd("test"); allrows = pd.concat([tr0, va0, te0], ignore_index=True)
@@ -99,4 +99,4 @@ for name, (src, held) in SCEN.items():
         if y.sum() == 0: w(f"{m:8s} {'n/a':>8s} {'n/a':>8s} {'n/a':>8s} {'n/a':>7s} {'n/a':>7s} {fpr:7.4f}   ({vfpr:.4f} / {thr:.3f})")
         else: w(f"{m:8s} {roc_auc_score(y, ph):8.4f} {average_precision_score(y, ph):8.4f} {f1_score(y, pr, average='macro'):8.4f} "
                 f"{precision_score(y, pr, zero_division=0):7.4f} {recall_score(y, pr):7.4f} {fpr:7.4f}   ({vfpr:.4f} / {thr:.3f})")
-(R/"cross_source.txt").write_text("\n".join(out), encoding="utf-8")
+(R/("cross_source.txt" if SEED == 42 else f"cross_source_seed{SEED}.txt")).write_text("\n".join(out), encoding="utf-8")
