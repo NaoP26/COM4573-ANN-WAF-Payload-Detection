@@ -12,6 +12,33 @@ Binary detection of malicious HTTP payloads (SQL injection and XSS) versus benig
 - [x] Model comparison and error analysis (`src/compare.py` -> `reports/comparison.txt`)
 - [ ] Final report
 
+## Results
+
+All three models use the same cleaned data (44,447 payloads, 37.5% malicious), the same stratified 70/15/15 split (seed 42) and the same threshold rule: the decision threshold is chosen on the validation set to maximize malicious recall subject to a false positive rate (FPR) of at most 1%.
+
+| Model | Input | Test ROC-AUC | Test macro-F1 | Malicious precision | Malicious recall | FPR | False positives / false negatives |
+|---|---|---|---|---|---|---|---|
+| Random Forest (300 trees) | TF-IDF char 2-5-grams | 0.9999 | 0.9946 | 0.9874 | 0.9992 | 0.0077 | 32 / 2 |
+| ANN-1: MLP | TF-IDF char 2-5-grams | 0.9996 | 0.9968 | 0.9948 | 0.9972 | 0.0031 | 13 / 7 |
+| ANN-2: 1D-CNN | character sequences | 0.9999 | 0.9968 | 0.9944 | 0.9976 | 0.0034 | 14 / 6 |
+
+Test set: 6,668 payloads (2,501 malicious). Full tables, bootstrap intervals and error analysis: [`reports/comparison.txt`](reports/comparison.txt). Curves: [`reports/roc_pr_curves.png`](reports/roc_pr_curves.png), [`reports/mlp_loss_curves.png`](reports/mlp_loss_curves.png), [`reports/cnn_loss_curves.png`](reports/cnn_loss_curves.png).
+
+### Findings
+- **The three models rank payloads equally well.** ROC-AUC and PR-AUC are nearly identical. The differences in the table come mostly from where the validation-selected threshold lands: the neural networks give fewer false alarms, the Random Forest misses fewer attacks. Bootstrap resampling supports this trade-off, but it does not show that one model is better overall.
+- **The MLP and the 1D-CNN are statistically indistinguishable** on this test set. Because they differ in both architecture and input representation, their difference cannot be attributed to one of the two.
+- **Results hold on a similarity-filtered test subset** (test payloads whose cosine similarity to the training set is below 0.9), so they do not rely only on near-duplicates.
+- **Obfuscated variants** of the test payloads (single and double URL encoding, mixed case, HTML entities, SQL inline comments) are detected with recall of at least 0.997 by all models. This is largely an effect of the normalization step (iterative URL decoding, HTML unescaping, lowercasing), not of the models themselves.
+- **Label noise:** the only two attacks missed by all three models are single words (`limit`, `bfilename`) that do not look like attacks, which suggests mislabeled samples in the source data.
+
+### Limitations
+- **Weak performance on an unseen dataset.** On a separate set of SQL/JS fragments (1,105 rows) ROC-AUC is 0.79 (RF), 0.49 (MLP) and 0.57 (1D-CNN). This set labels SQL syntax, including ordinary analytical queries, as "malicious", so it does not measure attack detection cleanly. The attacks that all three models caught there were real ones (packed or obfuscated JavaScript).
+- **Source confound.** Benign and malicious samples come from different sources with very different styles (names and addresses, Wikipedia HTML, synthetic SQL). A simple classifier predicts the benign source from the text with 77% accuracy, so part of the near-perfect test scores may reflect source differences rather than attack understanding.
+- **Near-duplicate attack templates:** about 15% of test payloads (36% of malicious ones) have a training neighbor with cosine similarity of at least 0.9.
+- **Small number of errors** (2 to 32 per model), a single random seed, and a label-conflict filter whose effect was not measured.
+- The MLP uses feature scaling without mean-centering (to keep the TF-IDF matrix sparse), and the 1D-CNN truncates payloads at 213 characters (95th percentile of the training lengths).
+- Not evaluated: real WAF traffic, latency, and adaptive attackers who craft payloads against the model.
+
 ## Data
 Public Kaggle datasets (not redistributed here; check each dataset's license):
 - `syedsaqlainhussain/sql-injection-dataset` (SQLiV3.csv)
